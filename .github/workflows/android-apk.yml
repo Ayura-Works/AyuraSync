@@ -116,11 +116,36 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ERROR: ANDROID_KEYSTORE_BASE64 secret is missing!"
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/ayurasync-release.jks"
+          python3 - << 'EOF'
+          import base64
+          import os
+          import re
+          import sys
+
+          raw = os.environ.get("KEYSTORE_BASE64", "")
+          cleaned = re.sub(r"\s+", "", raw)
+
+          if not cleaned:
+              print("ERROR: ANDROID_KEYSTORE_BASE64 secret is empty.", file=sys.stderr)
+              sys.exit(1)
+
+          rem = len(cleaned) % 4
+          if rem:
+              cleaned += "=" * (4 - rem)
+
+          try:
+              data = base64.b64decode(cleaned, validate=True)
+          except Exception as exc:
+              print(f"ERROR: Invalid base64 (length={len(cleaned)}): {exc}", file=sys.stderr)
+              print(f"First 20 chars: {cleaned[:20]!r} | Last 20 chars: {cleaned[-20:]!r}", file=sys.stderr)
+              sys.exit(1)
+
+          out_path = os.path.join(os.environ["RUNNER_TEMP"], "ayurasync-release.jks")
+          with open(out_path, "wb") as f:
+              f.write(data)
+
+          print(f"Decoded {len(data)} bytes to {out_path}")
+          EOF
 
       - name: Build Signed Release APK
         working-directory: android
