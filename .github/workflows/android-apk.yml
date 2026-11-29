@@ -1,4 +1,4 @@
-name: Build AyuraSync Android APK
+name: Build AyuraSync Android Release APK
 
 on:
   push:
@@ -112,14 +112,45 @@ jobs:
             yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Build Debug APK
+      - name: Decode Android Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: ANDROID_KEYSTORE_BASE64 secret is missing!"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/ayurasync-release.jks"
+
+      - name: Build Signed Release APK
         working-directory: android
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/ayurasync-release.jks" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            --no-daemon --stacktrace
 
-      - name: Upload AyuraSync APK
+      - name: Verify Release Signature & Rename APK
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: Signed release APK not found at $APK_PATH"
+            ls -la android/app/build/outputs/apk/release/
+            exit 1
+          fi
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose "$APK_PATH"
+          cp "$APK_PATH" android/app/build/outputs/apk/release/AyuraSync-release.apk
+
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: AyuraSync-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: AyuraSync-Release-APK
+          path: android/app/build/outputs/apk/release/AyuraSync-release.apk
