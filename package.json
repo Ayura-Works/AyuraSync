@@ -1,0 +1,24 @@
+{
+  "name": "ayurasync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AyuraSync — AI Student Schedule Manager on Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute ayurasync-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute ayurasync-db --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.6.11",
+    "@cloudflare/workers-types": "^4.0.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1"
+  }
+}

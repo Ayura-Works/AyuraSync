@@ -1,0 +1,15 @@
+{
+  "appId": "com.ayurasync.app",
+  "appName": "AyuraSync",
+  "webDir": "public",
+  "server": {
+    "url": "https://ayurasync.ayura.workers.dev",
+    "errorPath": "offline.html"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#4f46e5"
+    }
+  }
+}

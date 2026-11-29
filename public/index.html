@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AyuraSync" />
+  <title>AyuraSync — AI Student Schedule Manager</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/AyuraSync.png" />
+  <link rel="apple-touch-icon" href="/AyuraSync.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-card: #162033;
+      --bg-input: #0f172a;
+      --border: #24324a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #dce3ee;
+      --text: #0f172a;
+      --text-muted: #5b6b82;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== Auth Screen ==================== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.18), transparent 45%),
+        var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      padding: 7px 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .notice-info {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--text);
+    }
+
+    .notice-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    /* ==================== App Shell ==================== */
+    .app-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .topbar-left,
+    .topbar-center,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-nav {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .date-nav button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .date-nav button:hover {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .date-picker-input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 5px 6px;
+      outline: none;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ok {
+      background: var(--success);
+    }
+
+    .dot-warn {
+      background: var(--warning);
+    }
+
+    .user-pill {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Mobile Tabs */
+    .mobile-tabs {
+      display: none;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 6px;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid transparent;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 43%) 1fr;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .chat-panel {
+      border-right: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .schedule-panel {
+      background: var(--bg);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    /* ==================== Chat Panel ==================== */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-bubble {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-meta {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .quick-prompts {
+      padding: 8px 16px 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prompt-chip {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .chat-composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    .chat-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* ==================== Schedule Panel ==================== */
+    .schedule-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Live Timer Banner */
+    .timer-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 180px;
+    }
+
+    .timer-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .timer-task-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .timer-clock {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress Bar */
+    .progress-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--accent);
+    }
+
+    .task-card.completed {
+      opacity: 0.65;
+    }
+
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .time-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .duration-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .category-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-Study { background: rgba(99, 102, 241, 0.18); color: #818cf8; }
+    .cat-Revision { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .cat-Practice { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .cat-Break { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .cat-ExamPrep { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .cat-Project { background: rgba(14, 165, 233, 0.18); color: #38bdf8; }
+    .cat-GroupDiscussion { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+    .cat-ModelMaking { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; }
+    .cat-Gaming { background: rgba(236, 72, 153, 0.18); color: #f472b6; }
+
+    [data-theme="light"] .cat-Study { color: #4338ca; }
+    [data-theme="light"] .cat-Revision { color: #047857; }
+    [data-theme="light"] .cat-Practice { color: #b45309; }
+    [data-theme="light"] .cat-Break { color: #475569; }
+    [data-theme="light"] .cat-ExamPrep { color: #b91c1c; }
+    [data-theme="light"] .cat-Project { color: #0369a1; }
+    [data-theme="light"] .cat-GroupDiscussion { color: #7e22ce; }
+    [data-theme="light"] .cat-ModelMaking { color: #0f766e; }
+    [data-theme="light"] .cat-Gaming { color: #be185d; }
+
+    .task-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .task-notes {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Inline Edit Form */
+    .inline-edit-grid {
+      display: grid;
+      grid-template-columns: 110px 90px 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .inline-edit-full {
+      grid-column: 1 / -1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    /* ==================== Modals & Toasts ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      font-size: 0.85rem;
+      max-width: 340px;
+      pointer-events: auto;
+    }
+
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.info { border-left: 4px solid var(--accent); }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 920px) {
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .panel.mobile-active {
+        display: flex;
+      }
+
+      .chat-panel {
+        border-right: none;
+      }
+
+      .topbar {
+        padding: 10px 12px;
+      }
+
+      .user-pill {
+        display: none;
+      }
+
+      .inline-edit-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== AUTH SCREEN ==================== -->
+  <section id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand-row">
+        <span class="brand-icon">
+          <img src="/AyuraSync.png" alt="AyuraSync" />
+        </span>
+        <div>
+          <div class="brand-title">AyuraSync</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">AI Student Schedule Manager</div>
+        </div>
+        <button
+          id="closeAuthBackBtn"
+          type="button"
+          class="icon-btn hidden"
+          style="margin-left: auto; font-size: 1.45rem;"
+          title="Back to Schedule"
+          aria-label="Close"
+        >&times;</button>
+      </div>
+
+      <p id="authSubtitle" class="auth-subtitle">
+        Enter your email to sign in or create your personal study schedule account.
+      </p>
+
+      <div id="authNotice" class="notice-box hidden"></div>
+
+      <!-- Step 1: Check Email -->
+      <form id="emailCheckForm">
+        <label class="field-label" for="authEmailInput">Email Address</label>
+        <input
+          id="authEmailInput"
+          class="input"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="you@example.com"
+          style="margin-bottom: 14px;"
+        />
+        <button id="checkEmailBtn" type="submit" class="btn btn-primary btn-full">
+          Continue
+        </button>
+      </form>
+
+      <!-- Step 2A: Existing User Password Login -->
+      <form id="passwordLoginForm" class="hidden">
+        <label class="field-label" for="authPasswordInput">Password</label>
+        <input
+          id="authPasswordInput"
+          class="input"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          style="margin-bottom: 14px;"
+        />
+        <button id="loginPwdBtn" type="submit" class="btn btn-primary btn-full" style="margin-bottom: 8px;">
+          Sign In
+        </button>
+        <button id="forgotPwdBtn" type="button" class="btn btn-secondary btn-full" style="margin-bottom: 8px;">
+          Forgot / Change Password (via OTP)
+        </button>
+        <button type="button" class="btn btn-ghost btn-full back-email-btn">
+          Use a different email
+        </button>
+      </form>
+
+      <!-- Step 2B: New User Signup OR Password Reset / Change via OTP -->
+      <form id="otpPasswordForm" class="hidden">
+        <label class="field-label" for="authCodeInput">6-Digit OTP Code</label>
+        <input
+          id="authCodeInput"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          required
+          autocomplete="one-time-code"
+          placeholder="123456"
+          style="margin-bottom: 12px; letter-spacing: 6px; font-size: 1.1rem; text-align: center;"
+        />
+        <label class="field-label" for="authNewPasswordInput">Set Password (min 8 chars)</label>
+        <input
+          id="authNewPasswordInput"
+          class="input"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          placeholder="Create a strong password"
+          style="margin-bottom: 12px;"
+        />
+        <label class="field-label" for="authConfirmPasswordInput">Confirm Password</label>
+        <input
+          id="authConfirmPasswordInput"
+          class="input"
+          type="password"
+          minlength="8"
+          required
+          autocomplete="new-password"
+          placeholder="Repeat password"
+          style="margin-bottom: 14px;"
+        />
+        <button id="verifySetPwdBtn" type="submit" class="btn btn-primary btn-full" style="margin-bottom: 8px;">
+          Verify OTP &amp; Save Password
+        </button>
+        <button id="cancelChangePwdBtn" type="button" class="btn btn-secondary btn-full hidden" style="margin-bottom: 8px;">
+          &larr; Back to Schedule
+        </button>
+        <button id="otpBackEmailBtn" type="button" class="btn btn-ghost btn-full back-email-btn">
+          Use a different email
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-icon" style="width: 32px; height: 32px; border-radius: 8px;">
+          <img src="/AyuraSync.png" alt="AyuraSync" />
+        </span>
+        <strong style="font-size: 1.05rem; letter-spacing: -0.02em;">AyuraSync</strong>
+      </div>
+
+      <div class="topbar-center">
+        <div class="date-nav" role="group" aria-label="Schedule date navigation">
+          <button id="prevDayBtn" type="button" title="Previous Day">&larr; Prev</button>
+          <button id="todayBtn" type="button" title="Jump to Today">Today</button>
+          <input id="datePicker" class="date-picker-input" type="date" aria-label="Select schedule date" />
+          <button id="nextDayBtn" type="button" title="Next Day">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="syncIcsBtn" type="button" class="btn btn-primary" title="Export day's schedule with native alarms">
+          Sync Alarms (.ics)
+        </button>
+        <button id="openKeyModalBtn" type="button" class="btn btn-secondary" title="Configure encrypted Groq API key">
+          <span id="keyStatusDot" class="status-dot dot-warn"></span>
+          API Key
+        </button>
+        <button id="themeToggleBtn" type="button" class="btn btn-secondary" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          Theme
+        </button>
+        <span id="userEmailLabel" class="user-pill"></span>
+        <button id="changePwdTopBtn" type="button" class="btn btn-ghost">Change Password</button>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- Mobile Tab Switcher -->
+    <nav class="mobile-tabs" aria-label="Mobile view tabs">
+      <button id="tabChatBtn" type="button" class="mobile-tab-btn active">AI Coach</button>
+      <button id="tabScheduleBtn" type="button" class="mobile-tab-btn">Schedule (<span id="mobileTaskCount">0</span>)</button>
+    </nav>
+
+    <!-- Split Workspace -->
+    <main class="workspace">
+      <!-- LEFT PANEL: AI GOAL CHAT -->
+      <section id="chatPanel" class="panel chat-panel mobile-active">
+        <div class="panel-header">
+          <div class="panel-title">AI Study Coach</div>
+          <select id="modelSelect" class="model-select" aria-label="Select Groq AI Model">
+            <option value="openai/gpt-oss-120b">GPT-OSS 120B (Smartest)</option>
+            <option value="openai/gpt-oss-20b">GPT-OSS 20B (Fastest)</option>
+          </select>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-bubble assistant">
+            Welcome to AyuraSync! Tell me your subjects, projects, exam dates, energy level, or available hours for this day, and I will craft a realistic time-blocked plan with active recall and breaks.
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button type="button" class="prompt-chip" data-prompt="Plan 4 hours of exam revision tonight starting at 18:00 with Pomodoro blocks and short breaks.">
+            Plan 4 hours of exam revision tonight
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="I feel overwhelmed, break down my syllabus into small 30-minute stress-free study blocks for today.">
+            I feel overwhelmed, break down my syllabus
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Shift my remaining tasks back by 1 hour while keeping breaks intact.">
+            Shift my remaining tasks back by 1 hour
+          </button>
+        </div>
+
+        <form id="chatForm" class="chat-composer">
+          <textarea
+            id="chatInput"
+            class="chat-textarea"
+            rows="1"
+            placeholder="Describe your study goals or schedule changes..."
+            required
+          ></textarea>
+          <button id="chatSendBtn" type="submit" class="btn btn-primary" style="height: 44px;">
+            Plan
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT PANEL: INTERACTIVE SCHEDULE CHECKLIST -->
+      <section id="schedulePanel" class="panel schedule-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Schedule Checklist</span>
+            <span id="scheduleDateBadge" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;"></span>
+          </div>
+          <button id="openAddTaskBtn" type="button" class="btn btn-secondary">+ Add Task</button>
+        </div>
+
+        <div class="schedule-scroll">
+          <!-- Live In-App Study Timer & Web Audio Alarm Banner -->
+          <div id="timerBanner" class="timer-banner">
+            <div class="timer-info">
+              <span id="timerStateLabel" class="timer-label">Live Study Monitor</span>
+              <span id="timerTaskTitle" class="timer-task-title">No upcoming tasks for today</span>
+              <span id="timerSubtext" style="font-size: 0.78rem; color: var(--text-muted);">
+                Keep this tab open for Web Audio start chimes
+              </span>
+            </div>
+            <div class="timer-actions">
+              <div id="timerClock" class="timer-clock">--:--</div>
+              <button id="notifToggleBtn" type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">
+                Enable Alerts
+              </button>
+              <button id="testChimeBtn" type="button" class="btn btn-ghost" style="font-size: 0.78rem;" title="Test Web Audio Chime">
+                Test Chime
+              </button>
+              <button id="stopFocusTimerBtn" type="button" class="btn btn-danger hidden" style="padding: 6px 10px; font-size: 0.78rem;">
+                Stop Timer
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-card">
+            <div class="progress-top">
+              <span id="progressText">0 of 0 tasks completed</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- Checklist Cards -->
+          <div id="taskList" class="task-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== GROQ API KEY MODAL ==================== -->
+  <div id="keyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="keyModalTitle">Configure Your Personal Groq API Key</h3>
+        <button id="closeKeyModalBtn" type="button" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+        Each user stores their own Groq key (<code>gsk_...</code>). It is encrypted with AES-GCM on Cloudflare Workers before saving to D1 and is never returned to the browser. Get a free key at <strong>console.groq.com</strong>.
+      </p>
+      <form id="keyForm">
+        <label class="field-label" for="groqKeyInput">Groq API Key</label>
+        <input
+          id="groqKeyInput"
+          class="input"
+          type="password"
+          required
+          autocomplete="off"
+          placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxx"
+        />
+        <div class="modal-actions">
+          <button id="cancelKeyBtn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="saveKeyBtn" type="submit" class="btn btn-primary">Encrypt &amp; Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD TASK MODAL ==================== -->
+  <div id="addTaskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addTaskTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="addTaskTitle">Add Study Block</h3>
+        <button id="closeAddTaskBtn" type="button" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <form id="addTaskForm" class="form-grid">
+        <div class="form-full">
+          <label class="field-label" for="newTaskTitle">Task Title</label>
+          <input id="newTaskTitle" class="input" type="text" required placeholder="e.g., Physics Chapter 3 Revision" />
+        </div>
+        <div>
+          <label class="field-label" for="newTaskStart">Start Time (24h)</label>
+          <input id="newTaskStart" class="input" type="time" required value="16:00" />
+        </div>
+        <div>
+          <label class="field-label" for="newTaskDuration">Duration (mins)</label>
+          <input id="newTaskDuration" class="input" type="number" min="5" max="480" required value="45" />
+        </div>
+        <div class="form-full">
+          <label class="field-label" for="newTaskCategory">Category</label>
+          <select id="newTaskCategory" class="input">
+            <option value="Study">Study</option>
+            <option value="Revision">Revision</option>
+            <option value="Practice">Practice</option>
+            <option value="Exam Prep">Exam Prep</option>
+            <option value="Project">Project</option>
+            <option value="Group Discussion">Group Discussion</option>
+            <option value="Model Making">Model Making</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Break">Break</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label class="field-label" for="newTaskNotes">Notes (optional)</label>
+          <input id="newTaskNotes" class="input" type="text" placeholder="Chapters, formulas, or focus cues" />
+        </div>
+        <div class="modal-actions form-full">
+          <button id="cancelAddTaskBtn" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ALARM FALLBACK MODAL (iOS / DESKTOP) ==================== -->
+  <div id="alarmFallbackModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alarmModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="alarmModalTitle">Set Reminder for Task</h3>
+        <button id="closeAlarmModalBtn" type="button" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <p id="alarmModalDesc" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;"></p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="downloadSingleIcsBtn" type="button" class="btn btn-primary btn-full">
+          Download .ics Calendar Alarm (iOS / macOS / Outlook)
+        </button>
+        <button id="startFocusTimerBtn" type="button" class="btn btn-secondary btn-full">
+          Start In-App Web Audio Countdown Timer Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==================== Config & Constants ==================== */
+      // Fallback API URL if Capacitor loads bundled local assets instead of server.url
+      const PRODUCTION_API_URL = "https://ayurasync.ayura.workers.dev";
+      const IS_CAPACITOR = Boolean(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+      );
+      const IS_REMOTE_ORIGIN =
+        window.location.origin.startsWith("https://") &&
+        window.location.hostname !== "localhost";
+      const API_BASE = IS_CAPACITOR && !IS_REMOTE_ORIGIN ? PRODUCTION_API_URL : "";
+
+      const CATEGORIES = [
+        "Study",
+        "Revision",
+        "Practice",
+        "Exam Prep",
+        "Project",
+        "Group Discussion",
+        "Model Making",
+        "Gaming",
+        "Break",
+      ];
+
+      /* ==================== State ==================== */
+      const state = {
+        authenticated: false,
+        email: "",
+        hasGroqKey: false,
+        selectedDate: getLocalDateString(new Date()),
+        tasks: [],
+        editingTaskId: null,
+        chatHistory: [],
+        isChatLoading: false,
+        firedAlarms: new Set(),
+        manualFocusTimer: null,
+        pendingAlarmTask: null,
+      };
+
+      let audioCtx = null;
+
+      /* ==================== DOM References ==================== */
+      const el = {
+        authScreen: document.getElementById("authScreen"),
+        appShell: document.getElementById("appShell"),
+        authNotice: document.getElementById("authNotice"),
+        authSubtitle: document.getElementById("authSubtitle"),
+        closeAuthBackBtn: document.getElementById("closeAuthBackBtn"),
+        cancelChangePwdBtn: document.getElementById("cancelChangePwdBtn"),
+        otpBackEmailBtn: document.getElementById("otpBackEmailBtn"),
+
+        emailCheckForm: document.getElementById("emailCheckForm"),
+        passwordLoginForm: document.getElementById("passwordLoginForm"),
+        otpPasswordForm: document.getElementById("otpPasswordForm"),
+        authEmailInput: document.getElementById("authEmailInput"),
+        authPasswordInput: document.getElementById("authPasswordInput"),
+        authCodeInput: document.getElementById("authCodeInput"),
+        authNewPasswordInput: document.getElementById("authNewPasswordInput"),
+        authConfirmPasswordInput: document.getElementById("authConfirmPasswordInput"),
+        checkEmailBtn: document.getElementById("checkEmailBtn"),
+        loginPwdBtn: document.getElementById("loginPwdBtn"),
+        forgotPwdBtn: document.getElementById("forgotPwdBtn"),
+        verifySetPwdBtn: document.getElementById("verifySetPwdBtn"),
+
+        prevDayBtn: document.getElementById("prevDayBtn"),
+        todayBtn: document.getElementById("todayBtn"),
+        nextDayBtn: document.getElementById("nextDayBtn"),
+        datePicker: document.getElementById("datePicker"),
+        syncIcsBtn: document.getElementById("syncIcsBtn"),
+        openKeyModalBtn: document.getElementById("openKeyModalBtn"),
+        keyStatusDot: document.getElementById("keyStatusDot"),
+        themeToggleBtn: document.getElementById("themeToggleBtn"),
+        userEmailLabel: document.getElementById("userEmailLabel"),
+        changePwdTopBtn: document.getElementById("changePwdTopBtn"),
+        logoutBtn: document.getElementById("logoutBtn"),
+
+        tabChatBtn: document.getElementById("tabChatBtn"),
+        tabScheduleBtn: document.getElementById("tabScheduleBtn"),
+        mobileTaskCount: document.getElementById("mobileTaskCount"),
+        chatPanel: document.getElementById("chatPanel"),
+        schedulePanel: document.getElementById("schedulePanel"),
+
+        modelSelect: document.getElementById("modelSelect"),
+        chatMessages: document.getElementById("chatMessages"),
+        chatForm: document.getElementById("chatForm"),
+        chatInput: document.getElementById("chatInput"),
+        chatSendBtn: document.getElementById("chatSendBtn"),
+
+        scheduleDateBadge: document.getElementById("scheduleDateBadge"),
+        openAddTaskBtn: document.getElementById("openAddTaskBtn"),
+        timerStateLabel: document.getElementById("timerStateLabel"),
+        timerTaskTitle: document.getElementById("timerTaskTitle"),
+        timerSubtext: document.getElementById("timerSubtext"),
+        timerClock: document.getElementById("timerClock"),
+        notifToggleBtn: document.getElementById("notifToggleBtn"),
+        testChimeBtn: document.getElementById("testChimeBtn"),
+        stopFocusTimerBtn: document.getElementById("stopFocusTimerBtn"),
+        progressText: document.getElementById("progressText"),
+        progressPercent: document.getElementById("progressPercent"),
+        progressFill: document.getElementById("progressFill"),
+        taskList: document.getElementById("taskList"),
+
+        keyModal: document.getElementById("keyModal"),
+        closeKeyModalBtn: document.getElementById("closeKeyModalBtn"),
+        cancelKeyBtn: document.getElementById("cancelKeyBtn"),
+        keyForm: document.getElementById("keyForm"),
+        groqKeyInput: document.getElementById("groqKeyInput"),
+        saveKeyBtn: document.getElementById("saveKeyBtn"),
+
+        addTaskModal: document.getElementById("addTaskModal"),
+        closeAddTaskBtn: document.getElementById("closeAddTaskBtn"),
+        cancelAddTaskBtn: document.getElementById("cancelAddTaskBtn"),
+        addTaskForm: document.getElementById("addTaskForm"),
+        newTaskTitle: document.getElementById("newTaskTitle"),
+        newTaskStart: document.getElementById("newTaskStart"),
+        newTaskDuration: document.getElementById("newTaskDuration"),
+        newTaskCategory: document.getElementById("newTaskCategory"),
+        newTaskNotes: document.getElementById("newTaskNotes"),
+
+        alarmFallbackModal: document.getElementById("alarmFallbackModal"),
+        closeAlarmModalBtn: document.getElementById("closeAlarmModalBtn"),
+        alarmModalDesc: document.getElementById("alarmModalDesc"),
+        downloadSingleIcsBtn: document.getElementById("downloadSingleIcsBtn"),
+        startFocusTimerBtn: document.getElementById("startFocusTimerBtn"),
+
+        toastContainer: document.getElementById("toastContainer"),
+      };
+
+      /* ==================== Helpers ==================== */
+      function getLocalDateString(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function shiftDateString(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return getLocalDateString(dt);
+      }
+
+      function formatHumanDate(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function calculateEndTime(startTime, durationMins) {
+        const [h, m] = startTime.split(":").map(Number);
+        const total = (h * 60 + m + durationMins) % (24 * 60);
+        const endH = String(Math.floor(total / 60)).padStart(2, "0");
+        const endM = String(total % 60).padStart(2, "0");
+        return `${endH}:${endM}`;
+      }
+
+      function formatCountdown(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(totalSeconds));
+        const hrs = Math.floor(clamped / 3600);
+        const mins = Math.floor((clamped % 3600) / 60);
+        const secs = clamped % 60;
+        if (hrs > 0) {
+          return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message, type = "info") {
+        const node = document.createElement("div");
+        node.className = `toast ${type}`;
+        node.textContent = message;
+        el.toastContainer.appendChild(node);
+        setTimeout(() => {
+          node.style.opacity = "0";
+          node.style.transition = "opacity 0.25s ease";
+          setTimeout(() => node.remove(), 260);
+        }, 3500);
+      }
+
+      function getStoredToken() {
+        return localStorage.getItem("ayurasync_token") || "";
+      }
+
+      async function apiFetch(path, options = {}) {
+        const token = getStoredToken();
+        const headers = {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        };
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
+
+        const res = await fetch(`${API_BASE}${path}`, {
+          credentials: IS_CAPACITOR && !IS_REMOTE_ORIGIN ? "omit" : "same-origin",
+          ...options,
+          headers,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data.message || data.error || `Request failed (${res.status})`);
+          err.status = res.status;
+          err.code = data.error;
+          throw err;
+        }
+        return data;
+      }
+
+      /* ==================== Native Capacitor Background Alarms ==================== */
+      async function syncNativeAndroidAlarms(tasks, scheduleDate) {
+        if (!IS_CAPACITOR || !window.Capacitor?.Plugins?.LocalNotifications) return;
+        const LocalNotifications = window.Capacitor.Plugins.LocalNotifications;
+
+        try {
+          const perm = await LocalNotifications.requestPermissions();
+          if (perm.display !== "granted") return;
+
+          const pending = await LocalNotifications.getPending();
+          if (pending.notifications?.length) {
+            await LocalNotifications.cancel({ notifications: pending.notifications });
+          }
+
+          const [y, m, d] = scheduleDate.split("-").map(Number);
+          const now = Date.now();
+          const notifications = [];
+          let notifId = 1000;
+
+          for (const task of tasks) {
+            if (task.completed) continue;
+            const [hh, mm] = task.start_time.split(":").map(Number);
+            const startMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+
+            if (startMs - 10 * 60 * 1000 > now) {
+              notifications.push({
+                id: notifId++,
+                title: `In 10 mins: ${task.title}`,
+                body: `${task.category} block starts at ${task.start_time} (${task.duration_mins}m)`,
+                schedule: { at: new Date(startMs - 10 * 60 * 1000), allowWhileIdle: true },
+              });
+            }
+            if (startMs > now) {
+              notifications.push({
+                id: notifId++,
+                title: `Time to Start: ${task.title}`,
+                body: task.notes || `${task.duration_mins} min ${task.category} block`,
+                schedule: { at: new Date(startMs), allowWhileIdle: true },
+              });
+            }
+          }
+
+          if (notifications.length > 0) {
+            await LocalNotifications.schedule({ notifications });
+          }
+        } catch (err) {
+          console.warn("Native notification sync failed:", err);
+        }
+      }
+
+      /* ==================== Theme ==================== */
+      function initTheme() {
+        const saved = localStorage.getItem("ayurasync_theme") || "dark";
+        applyTheme(saved);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("ayurasync_theme", theme);
+        el.themeToggleBtn.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      /* ==================== Web Audio Chime & Notifications ==================== */
+      function playChime() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.65);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.7);
+          });
+        } catch (err) {
+          console.warn("Web Audio chime failed:", err);
+        }
+      }
+
+      function updateNotificationButton() {
+        if (!("Notification" in window)) {
+          el.notifToggleBtn.textContent = "Alerts N/A";
+          el.notifToggleBtn.disabled = true;
+          return;
+        }
+        if (Notification.permission === "granted") {
+          el.notifToggleBtn.textContent = "Alerts On";
+        } else if (Notification.permission === "denied") {
+          el.notifToggleBtn.textContent = "Alerts Blocked";
+        } else {
+          el.notifToggleBtn.textContent = "Enable Alerts";
+        }
+      }
+
+      async function requestBrowserNotifications() {
+        if (!("Notification" in window)) {
+          showToast("Browser notifications are not supported here.", "error");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updateNotificationButton();
+        if (perm === "granted") {
+          playChime();
+          showToast("Browser study alerts enabled!", "success");
+        } else {
+          showToast("Notification permission not granted.", "info");
+        }
+      }
+
+      function fireBrowserNotification(title, body) {
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification(title, { body });
+          } catch {
+            // Mobile browsers may require SW notifications; Web Audio chime still plays
+          }
+        }
+      }
+
+      /* ==================== RFC 5545 .ics Calendar Export ==================== */
+      function escapeIcsText(str) {
+        return String(str ?? "")
+          .replace(/\\/g, "\\\\")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,")
+          .replace(/\r?\n/g, "\\n");
+      }
+
+      function formatIcsLocalDateTime(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        const hh = String(dateObj.getHours()).padStart(2, "0");
+        const mm = String(dateObj.getMinutes()).padStart(2, "0");
+        const ss = String(dateObj.getSeconds()).padStart(2, "0");
+        return `${y}${m}${d}T${hh}${mm}${ss}`;
+      }
+
+      function formatIcsUtcStamp(dateObj) {
+        return dateObj.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      }
+
+      function buildIcsContent(tasks, scheduleDate) {
+        const [y, m, d] = scheduleDate.split("-").map(Number);
+        const dtStamp = formatIcsUtcStamp(new Date());
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//AyuraSync//AI Student Schedule Manager//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+        ];
+
+        for (const task of tasks) {
+          const [startH, startM] = task.start_time.split(":").map(Number);
+          const startDt = new Date(y, m - 1, d, startH, startM, 0);
+          const endDt = new Date(startDt.getTime() + task.duration_mins * 60 * 1000);
+          const summary = escapeIcsText(`[${task.category}] ${task.title}`);
+          const desc = escapeIcsText(task.notes || `Scheduled via AyuraSync (${task.duration_mins} min)`);
+
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${task.id}@ayurasync.app`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART:${formatIcsLocalDateTime(startDt)}`,
+            `DTEND:${formatIcsLocalDateTime(endDt)}`,
+            `SUMMARY:${summary}`,
+            `DESCRIPTION:${desc}`,
+            `CATEGORIES:${escapeIcsText(task.category)}`,
+            "BEGIN:VALARM",
+            "TRIGGER:-PT10M",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:Upcoming in 10 mins: ${summary}`,
+            "END:VALARM",
+            "BEGIN:VALARM",
+            "TRIGGER:PT0M",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:Time to start: ${summary}`,
+            "END:VALARM",
+            "END:VEVENT"
+          );
+        }
+
+        lines.push("END:VCALENDAR");
+        return lines.join("\r\n") + "\r\n";
+      }
+
+      function downloadIcsFile(tasks, scheduleDate, filename) {
+        if (!tasks.length) {
+          showToast("No tasks to export for this date.", "info");
+          return;
+        }
+        const content = buildIcsContent(tasks, scheduleDate);
+        const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${tasks.length} alarm${tasks.length === 1 ? "" : "s"} to .ics`, "success");
+      }
+
+      /* ==================== Per-Task Alarm (Android Intent + Smart Fallback) ==================== */
+      function triggerTaskAlarm(task) {
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const [hourStr, minStr] = task.start_time.split(":");
+        const hour = parseInt(hourStr, 10);
+        const mins = parseInt(minStr, 10);
+
+        if (isAndroid) {
+          const message = encodeURIComponent(`AyuraSync: ${task.title}`);
+          const intentUrl =
+            `intent:#Intent;action=android.intent.action.SET_ALARM;` +
+            `i.android.intent.extra.alarm.HOUR=${hour};` +
+            `i.android.intent.extra.alarm.MINUTES=${mins};` +
+            `S.android.intent.extra.alarm.MESSAGE=${message};` +
+            `B.android.intent.extra.alarm.SKIP_UI=false;end`;
+          window.location.href = intentUrl;
+          showToast(`Opening Android Clock for ${task.start_time}...`, "info");
+          return;
+        }
+
+        state.pendingAlarmTask = task;
+        el.alarmModalDesc.textContent = `"${task.title}" is scheduled at ${task.start_time} (${task.duration_mins} min). Export a native calendar alarm or start an in-app countdown timer with a Web Audio chime.`;
+        el.alarmFallbackModal.classList.remove("hidden");
+      }
+
+      /* ==================== Live Countdown Banner & Auto-Chime ==================== */
+      function tickLiveMonitor() {
+        const now = new Date();
+        const todayStr = getLocalDateString(now);
+
+        if (state.manualFocusTimer) {
+          const remainingSecs = Math.ceil((state.manualFocusTimer.endTimestamp - Date.now()) / 1000);
+          el.stopFocusTimerBtn.classList.remove("hidden");
+          if (remainingSecs <= 0) {
+            const finishedTitle = state.manualFocusTimer.title;
+            state.manualFocusTimer = null;
+            el.stopFocusTimerBtn.classList.add("hidden");
+            playChime();
+            fireBrowserNotification("Study Block Complete!", `Finished: ${finishedTitle}`);
+            showToast(`Timer complete: ${finishedTitle}`, "success");
+          } else {
+            el.timerStateLabel.textContent = "Active Focus Timer";
+            el.timerTaskTitle.textContent = state.manualFocusTimer.title;
+            el.timerSubtext.textContent = "Countdown running — chime plays at 00:00";
+            el.timerClock.textContent = formatCountdown(remainingSecs);
+            return;
+          }
+        } else {
+          el.stopFocusTimerBtn.classList.add("hidden");
+        }
+
+        if (state.selectedDate !== todayStr) {
+          el.timerStateLabel.textContent = "Viewing Another Day";
+          el.timerTaskTitle.textContent = formatHumanDate(state.selectedDate);
+          el.timerSubtext.textContent = "Switch to Today for live start-time alarms";
+          el.timerClock.textContent = "--:--";
+          return;
+        }
+
+        const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+        let currentBlock = null;
+        let nextBlock = null;
+
+        for (const task of state.tasks) {
+          if (task.completed) continue;
+          const [h, m] = task.start_time.split(":").map(Number);
+          const startSecs = h * 3600 + m * 60;
+          const endSecs = startSecs + task.duration_mins * 60;
+
+          const alarmKey = `${todayStr}_${task.id}_${task.start_time}`;
+          if (task.start_time === nowHHMM && now.getSeconds() <= 2 && !state.firedAlarms.has(alarmKey)) {
+            state.firedAlarms.add(alarmKey);
+            playChime();
+            fireBrowserNotification("Time to Start — AyuraSync", `${task.title} (${task.duration_mins} min)`);
+            showToast(`Starting now: ${task.title}`, "info");
+          }
+
+          if (nowSecs >= startSecs && nowSecs < endSecs && !currentBlock) {
+            currentBlock = { task, remainingSecs: endSecs - nowSecs };
+          } else if (startSecs > nowSecs && !nextBlock) {
+            nextBlock = { task, untilSecs: startSecs - nowSecs };
+          }
+        }
+
+        if (currentBlock) {
+          el.timerStateLabel.textContent = "Current Study Block";
+          el.timerTaskTitle.textContent = currentBlock.task.title;
+          el.timerSubtext.textContent = `${currentBlock.task.start_time} – ${calculateEndTime(
+            currentBlock.task.start_time,
+            currentBlock.task.duration_mins
+          )} · ${currentBlock.task.category}`;
+          el.timerClock.textContent = formatCountdown(currentBlock.remainingSecs);
+        } else if (nextBlock) {
+          el.timerStateLabel.textContent = "Next Block Starts In";
+          el.timerTaskTitle.textContent = nextBlock.task.title;
+          el.timerSubtext.textContent = `Starts at ${nextBlock.task.start_time} (${nextBlock.task.duration_mins} min)`;
+          el.timerClock.textContent = formatCountdown(nextBlock.untilSecs);
+        } else {
+          el.timerStateLabel.textContent = "All Clear";
+          el.timerTaskTitle.textContent =
+            state.tasks.length > 0 ? "All tasks completed or passed for today" : "No blocks scheduled today";
+          el.timerSubtext.textContent = "Ask the AI Coach to plan your next study session";
+          el.timerClock.textContent = "--:--";
+        }
+      }
+
+      /* ==================== Rendering ==================== */
+      function renderSchedule() {
+        el.scheduleDateBadge.textContent = formatHumanDate(state.selectedDate);
+        el.mobileTaskCount.textContent = String(state.tasks.length);
+
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => Boolean(t.completed)).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        el.progressText.textContent = `${done} of ${total} tasks completed`;
+        el.progressPercent.textContent = `${pct}%`;
+        el.progressFill.style.width = `${pct}%`;
+
+        if (total === 0) {
+          el.taskList.innerHTML = `
+            <div class="empty-state">
+              <h3>No study blocks scheduled yet</h3>
+              <p style="font-size: 0.86rem; margin-top: 4px;">
+                Use the AI Study Coach on the left or click <strong>+ Add Task</strong> to build your plan.
+              </p>
+            </div>
+          `;
+          tickLiveMonitor();
+          syncNativeAndroidAlarms(state.tasks, state.selectedDate);
+          return;
+        }
+
+        el.taskList.innerHTML = state.tasks
+          .map((task) => {
+            const endTime = calculateEndTime(task.start_time, task.duration_mins);
+            const catClass = `cat-${task.category.replace(/\s+/g, "")}`;
+            const isEditing = state.editingTaskId === task.id;
+
+            if (isEditing) {
+              return `
+                <article class="task-card" data-id="${escapeHtml(task.id)}">
+                  <div class="task-body">
+                    <form class="inline-edit-form" data-id="${escapeHtml(task.id)}">
+                      <div class="inline-edit-grid">
+                        <input class="input" name="start_time" type="time" required value="${escapeHtml(task.start_time)}" />
+                        <input class="input" name="duration_mins" type="number" min="5" max="480" required value="${task.duration_mins}" />
+                        <select class="input" name="category">
+                          ${CATEGORIES.map(
+                            (c) => `<option value="${c}" ${c === task.category ? "selected" : ""}>${c}</option>`
+                          ).join("")}
+                        </select>
+                        <input class="input inline-edit-full" name="title" type="text" required value="${escapeHtml(task.title)}" />
+                        <input class="input inline-edit-full" name="notes" type="text" placeholder="Notes" value="${escapeHtml(task.notes || "")}" />
+                      </div>
+                      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+                        <button type="button" class="btn btn-secondary cancel-edit-btn" style="padding:6px 10px; font-size:0.8rem;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;">Save</button>
+                      </div>
+                    </form>
+                  </div>
+                </article>
+              `;
+            }
+
+            return `
+              <article class="task-card ${task.completed ? "completed" : ""}" data-id="${escapeHtml(task.id)}">
+                <input
+                  type="checkbox"
+                  class="task-checkbox"
+                  data-action="toggle"
+                  data-id="${escapeHtml(task.id)}"
+                  ${task.completed ? "checked" : ""}
+                  aria-label="Mark ${escapeHtml(task.title)} as completed"
+                />
+                <div class="task-body">
+                  <div class="task-top-row">
+                    <span class="time-badge">${escapeHtml(task.start_time)} – ${escapeHtml(endTime)}</span>
+                    <span class="duration-badge">${task.duration_mins}m</span>
+                    <span class="category-pill ${catClass}">${escapeHtml(task.category)}</span>
+                  </div>
+                  <div class="task-title">${escapeHtml(task.title)}</div>
+                  ${task.notes ? `<div class="task-notes">${escapeHtml(task.notes)}</div>` : ""}
+                </div>
+                <div class="task-actions">
+                  <button type="button" class="icon-btn" data-action="alarm" data-id="${escapeHtml(task.id)}" title="Set Phone Alarm / Timer" aria-label="Set alarm">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(task.id)}" title="Edit Task" aria-label="Edit task">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(task.id)}" title="Delete Task" aria-label="Delete task">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6"></path>
+                      <path d="M14 11v6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        tickLiveMonitor();
+        syncNativeAndroidAlarms(state.tasks, state.selectedDate);
+      }
+
+      function appendChatBubble(role, text, metaText = "") {
+        const div = document.createElement("div");
+        div.className = `chat-bubble ${role}`;
+        div.textContent = text;
+        if (metaText) {
+          const meta = document.createElement("div");
+          meta.className = "chat-meta";
+          meta.textContent = metaText;
+          div.appendChild(meta);
+        }
+        el.chatMessages.appendChild(div);
+        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      }
+
+      /* ==================== Data Operations ==================== */
+      async function loadSchedule(dateStr) {
+        state.selectedDate = dateStr;
+        state.editingTaskId = null;
+        el.datePicker.value = dateStr;
+        try {
+          const data = await apiFetch(`/api/schedule?date=${encodeURIComponent(dateStr)}`);
+          state.tasks = data.tasks || [];
+          renderSchedule();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      async function toggleTaskCompleted(taskId, nextCompleted) {
+        const idx = state.tasks.findIndex((t) => t.id === taskId);
+        if (idx === -1) return;
+        const prev = state.tasks[idx].completed;
+        state.tasks[idx].completed = nextCompleted ? 1 : 0;
+        renderSchedule();
+
+        try {
+          await apiFetch(`/api/schedule/${encodeURIComponent(taskId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ completed: nextCompleted ? 1 : 0 }),
+          });
+        } catch (err) {
+          state.tasks[idx].completed = prev;
+          renderSchedule();
+          showToast(err.message, "error");
+        }
+      }
+
+      async function saveInlineEdit(taskId, formData) {
+        const payload = {
+          start_time: formData.get("start_time"),
+          duration_mins: Number(formData.get("duration_mins")),
+          category: formData.get("category"),
+          title: formData.get("title"),
+          notes: formData.get("notes"),
+        };
+
+        try {
+          const { task } = await apiFetch(`/api/schedule/${encodeURIComponent(taskId)}`, {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+          });
+          state.tasks = state.tasks
+            .map((t) => (t.id === taskId ? task : t))
+            .sort((a, b) => a.start_time.localeCompare(b.start_time));
+          state.editingTaskId = null;
+          renderSchedule();
+          showToast("Task updated.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      async function deleteTask(taskId) {
+        const prevTasks = [...state.tasks];
+        state.tasks = state.tasks.filter((t) => t.id !== taskId);
+        renderSchedule();
+        try {
+          await apiFetch(`/api/schedule/${encodeURIComponent(taskId)}`, {
+            method: "DELETE",
+          });
+          showToast("Task deleted.", "info");
+        } catch (err) {
+          state.tasks = prevTasks;
+          renderSchedule();
+          showToast(err.message, "error");
+        }
+      }
+
+      async function sendChatMessage(message) {
+        if (!message.trim() || state.isChatLoading) return;
+
+        if (!state.hasGroqKey) {
+          openKeyModal();
+          showToast("Add your personal Groq API key to generate AI schedules.", "info");
+          return;
+        }
+
+        state.isChatLoading = true;
+        el.chatSendBtn.disabled = true;
+        el.chatSendBtn.textContent = "Planning...";
+
+        appendChatBubble("user", message);
+        el.chatInput.value = "";
+        el.chatInput.style.height = "auto";
+
+        const thinkingBubble = document.createElement("div");
+        thinkingBubble.className = "chat-bubble assistant";
+        thinkingBubble.textContent = "Crafting your schedule with Groq...";
+        el.chatMessages.appendChild(thinkingBubble);
+        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+
+        try {
+          const res = await apiFetch("/api/chat", {
+            method: "POST",
+            body: JSON.stringify({
+              message,
+              scheduleDate: state.selectedDate,
+              currentTasks: state.tasks,
+              chatHistory: state.chatHistory.slice(-10),
+              model: el.modelSelect.value,
+            }),
+          });
+
+          thinkingBubble.remove();
+
+          let actionNote = "";
+          if (res.action === "replace") actionNote = "Schedule replaced & synced to D1";
+          if (res.action === "append") actionNote = "New study blocks appended & synced";
+
+          appendChatBubble("assistant", res.assistant_reply, actionNote);
+          state.chatHistory.push(
+            { role: "user", content: message },
+            { role: "assistant", content: res.assistant_reply }
+          );
+
+          if (Array.isArray(res.tasks)) {
+            state.tasks = res.tasks;
+            renderSchedule();
+            if (res.action !== "chat_only" && window.innerWidth <= 920) {
+              showToast("Schedule updated! Tap the Schedule tab to view.", "success");
+            }
+          }
+        } catch (err) {
+          thinkingBubble.remove();
+          appendChatBubble("assistant", `Could not complete request: ${err.message}`);
+          if (err.code === "GROQ_KEY_MISSING") {
+            openKeyModal();
+          }
+        } finally {
+          state.isChatLoading = false;
+          el.chatSendBtn.disabled = false;
+          el.chatSendBtn.textContent = "Plan";
+        }
+      }
+
+      /* ==================== Auth UI Helpers ==================== */
+      function updateKeyStatusUi() {
+        el.keyStatusDot.className = `status-dot ${state.hasGroqKey ? "dot-ok" : "dot-warn"}`;
+      }
+
+      function openKeyModal() {
+        el.groqKeyInput.value = "";
+        el.keyModal.classList.remove("hidden");
+        setTimeout(() => el.groqKeyInput.focus(), 50);
+      }
+
+      function closeKeyModal() {
+        el.keyModal.classList.add("hidden");
+      }
+
+      function showAuthNotice(text, isError = false) {
+        el.authNotice.textContent = text;
+        el.authNotice.className = `notice-box ${isError ? "notice-error" : "notice-info"}`;
+        el.authNotice.classList.remove("hidden");
+      }
+
+      function resetToEmailForm() {
+        el.passwordLoginForm.classList.add("hidden");
+        el.otpPasswordForm.classList.add("hidden");
+        el.emailCheckForm.classList.remove("hidden");
+        el.authNotice.classList.add("hidden");
+        el.closeAuthBackBtn.classList.add("hidden");
+        el.cancelChangePwdBtn.classList.add("hidden");
+        el.otpBackEmailBtn.classList.remove("hidden");
+        el.authSubtitle.textContent =
+          "Enter your email to sign in or create your personal study schedule account.";
+      }
+
+      function returnToScheduleFromAuth() {
+        el.authScreen.classList.add("hidden");
+        el.appShell.classList.remove("hidden");
+        el.closeAuthBackBtn.classList.add("hidden");
+        el.cancelChangePwdBtn.classList.add("hidden");
+        el.otpBackEmailBtn.classList.remove("hidden");
+        el.authNotice.classList.add("hidden");
+        el.authSubtitle.textContent =
+          "Enter your email to sign in or create your personal study schedule account.";
+      }
+
+      async function sendOtpAndShowResetForm(email, reasonText) {
+        const res = await apiFetch("/api/auth/request-otp", {
+          method: "POST",
+          body: JSON.stringify({ email }),
+        });
+        el.emailCheckForm.classList.add("hidden");
+        el.passwordLoginForm.classList.add("hidden");
+        el.otpPasswordForm.classList.remove("hidden");
+        el.authCodeInput.value = "";
+        el.authNewPasswordInput.value = "";
+        el.authConfirmPasswordInput.value = "";
+        el.authCodeInput.focus();
+
+        showAuthNotice(
+          res.devMode
+            ? `${reasonText} Dev Mode: check your Wrangler terminal for the 6-digit OTP.`
+            : `${reasonText} We sent a 6-digit OTP to ${email}.`
+        );
+      }
+
+      /* ==================== Bootstrap ==================== */
+      async function bootstrap() {
+        initTheme();
+        updateNotificationButton();
+
+        if (!IS_CAPACITOR && "serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        }
+
+        try {
+          const me = await apiFetch("/api/me");
+          if (me.authenticated) {
+            enterApp(me);
+          } else {
+            el.authScreen.classList.remove("hidden");
+            el.appShell.classList.add("hidden");
+          }
+        } catch {
+          el.authScreen.classList.remove("hidden");
+          el.appShell.classList.add("hidden");
+        }
+      }
+
+      async function enterApp(me) {
+        state.authenticated = true;
+        state.email = me.email;
+        state.hasGroqKey = Boolean(me.hasGroqKey);
+
+        el.userEmailLabel.textContent = state.email;
+        updateKeyStatusUi();
+
+        el.closeAuthBackBtn.classList.add("hidden");
+        el.cancelChangePwdBtn.classList.add("hidden");
+        el.otpBackEmailBtn.classList.remove("hidden");
+
+        el.authScreen.classList.add("hidden");
+        el.appShell.classList.remove("hidden");
+
+        await loadSchedule(state.selectedDate);
+
+        if (!state.hasGroqKey) {
+          openKeyModal();
+        }
+      }
+
+      /* ==================== Event Listeners ==================== */
+      el.emailCheckForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = el.authEmailInput.value.trim();
+        el.checkEmailBtn.disabled = true;
+        el.checkEmailBtn.textContent = "Checking...";
+        el.authNotice.classList.add("hidden");
+
+        try {
+          const check = await apiFetch("/api/auth/check-email", {
+            method: "POST",
+            body: JSON.stringify({ email }),
+          });
+          if (check.exists && check.hasPassword) {
+            el.emailCheckForm.classList.add("hidden");
+            el.passwordLoginForm.classList.remove("hidden");
+            el.authPasswordInput.value = "";
+            el.authPasswordInput.focus();
+          } else {
+            const label = check.exists ? "Finish setting a password." : "New account detected.";
+            await sendOtpAndShowResetForm(email, label);
+          }
+        } catch (err) {
+          showAuthNotice(err.message, true);
+        } finally {
+          el.checkEmailBtn.disabled = false;
+          el.checkEmailBtn.textContent = "Continue";
+        }
+      });
+
+      el.passwordLoginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = el.authEmailInput.value.trim();
+        const password = el.authPasswordInput.value;
+        el.loginPwdBtn.disabled = true;
+        el.loginPwdBtn.textContent = "Signing in...";
+
+        try {
+          const me = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+          });
+          if (me.sessionToken) localStorage.setItem("ayurasync_token", me.sessionToken);
+          el.authNotice.classList.add("hidden");
+          await enterApp(me);
+        } catch (err) {
+          showAuthNotice(err.message, true);
+        } finally {
+          el.loginPwdBtn.disabled = false;
+          el.loginPwdBtn.textContent = "Sign In";
+        }
+      });
+
+      el.forgotPwdBtn.addEventListener("click", async () => {
+        const email = el.authEmailInput.value.trim();
+        el.forgotPwdBtn.disabled = true;
+        try {
+          await sendOtpAndShowResetForm(email, "Password reset requested.");
+        } catch (err) {
+          showAuthNotice(err.message, true);
+        } finally {
+          el.forgotPwdBtn.disabled = false;
+        }
+      });
+
+      el.otpPasswordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = el.authEmailInput.value.trim();
+        const code = el.authCodeInput.value.trim();
+        const newPassword = el.authNewPasswordInput.value;
+
+        if (newPassword !== el.authConfirmPasswordInput.value) {
+          showAuthNotice("Passwords do not match.", true);
+          return;
+        }
+
+        el.verifySetPwdBtn.disabled = true;
+        el.verifySetPwdBtn.textContent = "Verifying...";
+
+        try {
+          const me = await apiFetch("/api/auth/verify-otp-password", {
+            method: "POST",
+            body: JSON.stringify({ email, code, newPassword }),
+          });
+          if (me.sessionToken) localStorage.setItem("ayurasync_token", me.sessionToken);
+          el.authNotice.classList.add("hidden");
+          await enterApp(me);
+          showToast("Password saved and signed in!", "success");
+        } catch (err) {
+          showAuthNotice(err.message, true);
+        } finally {
+          el.verifySetPwdBtn.disabled = false;
+          el.verifySetPwdBtn.textContent = "Verify OTP & Save Password";
+        }
+      });
+
+      document.querySelectorAll(".back-email-btn").forEach((btn) => {
+        btn.addEventListener("click", resetToEmailForm);
+      });
+
+      el.closeAuthBackBtn.addEventListener("click", returnToScheduleFromAuth);
+      el.cancelChangePwdBtn.addEventListener("click", returnToScheduleFromAuth);
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          state.authenticated &&
+          !el.authScreen.classList.contains("hidden")
+        ) {
+          returnToScheduleFromAuth();
+        }
+      });
+
+      el.changePwdTopBtn.addEventListener("click", async () => {
+        const currentEmail = state.email;
+        el.authEmailInput.value = currentEmail;
+        el.authSubtitle.textContent = `Changing password for ${currentEmail}`;
+        el.appShell.classList.add("hidden");
+        el.authScreen.classList.remove("hidden");
+
+        // Show close (×) & Back to Schedule buttons immediately
+        el.closeAuthBackBtn.classList.remove("hidden");
+        el.cancelChangePwdBtn.classList.remove("hidden");
+        el.otpBackEmailBtn.classList.add("hidden");
+        el.emailCheckForm.classList.add("hidden");
+        el.passwordLoginForm.classList.add("hidden");
+        el.otpPasswordForm.classList.remove("hidden");
+
+        try {
+          await sendOtpAndShowResetForm(currentEmail, "Change password:");
+        } catch (err) {
+          showAuthNotice(err.message, true);
+        }
+      });
+
+      el.logoutBtn.addEventListener("click", async () => {
+        await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        localStorage.removeItem("ayurasync_token");
+        state.authenticated = false;
+        state.tasks = [];
+        state.chatHistory = [];
+        el.appShell.classList.add("hidden");
+        el.authScreen.classList.remove("hidden");
+        resetToEmailForm();
+        showToast("Signed out.", "info");
+      });
+
+      // Date navigation
+      el.prevDayBtn.addEventListener("click", () => {
+        loadSchedule(shiftDateString(state.selectedDate, -1));
+      });
+      el.nextDayBtn.addEventListener("click", () => {
+        loadSchedule(shiftDateString(state.selectedDate, 1));
+      });
+      el.todayBtn.addEventListener("click", () => {
+        loadSchedule(getLocalDateString(new Date()));
+      });
+      el.datePicker.addEventListener("change", () => {
+        if (el.datePicker.value) loadSchedule(el.datePicker.value);
+      });
+
+      // Theme & ICS Sync
+      el.themeToggleBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      el.syncIcsBtn.addEventListener("click", () => {
+        downloadIcsFile(
+          state.tasks,
+          state.selectedDate,
+          `ayurasync-schedule-${state.selectedDate}.ics`
+        );
+      });
+
+      // Mobile Tabs
+      el.tabChatBtn.addEventListener("click", () => {
+        el.tabChatBtn.classList.add("active");
+        el.tabScheduleBtn.classList.remove("active");
+        el.chatPanel.classList.add("mobile-active");
+        el.schedulePanel.classList.remove("mobile-active");
+      });
+
+      el.tabScheduleBtn.addEventListener("click", () => {
+        el.tabScheduleBtn.classList.add("active");
+        el.tabChatBtn.classList.remove("active");
+        el.schedulePanel.classList.add("mobile-active");
+        el.chatPanel.classList.remove("mobile-active");
+      });
+
+      // API Key Modal
+      el.openKeyModalBtn.addEventListener("click", openKeyModal);
+      el.closeKeyModalBtn.addEventListener("click", closeKeyModal);
+      el.cancelKeyBtn.addEventListener("click", closeKeyModal);
+      el.keyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const groqApiKey = el.groqKeyInput.value.trim();
+        el.saveKeyBtn.disabled = true;
+        el.saveKeyBtn.textContent = "Encrypting...";
+        try {
+          await apiFetch("/api/settings/groq-key", {
+            method: "POST",
+            body: JSON.stringify({ groqApiKey }),
+          });
+          state.hasGroqKey = true;
+          updateKeyStatusUi();
+          closeKeyModal();
+          showToast("Groq API key encrypted and saved to D1.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          el.saveKeyBtn.disabled = false;
+          el.saveKeyBtn.textContent = "Encrypt & Save";
+        }
+      });
+
+      // Add Task Modal
+      el.openAddTaskBtn.addEventListener("click", () => {
+        el.addTaskForm.reset();
+        el.newTaskStart.value = "16:00";
+        el.newTaskDuration.value = "45";
+        el.addTaskModal.classList.remove("hidden");
+        setTimeout(() => el.newTaskTitle.focus(), 50);
+      });
+      el.closeAddTaskBtn.addEventListener("click", () => el.addTaskModal.classList.add("hidden"));
+      el.cancelAddTaskBtn.addEventListener("click", () => el.addTaskModal.classList.add("hidden"));
+      el.addTaskForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const { task } = await apiFetch("/api/schedule", {
+            method: "POST",
+            body: JSON.stringify({
+              schedule_date: state.selectedDate,
+              title: el.newTaskTitle.value.trim(),
+              start_time: el.newTaskStart.value,
+              duration_mins: Number(el.newTaskDuration.value),
+              category: el.newTaskCategory.value,
+              notes: el.newTaskNotes.value.trim(),
+            }),
+          });
+          state.tasks.push(task);
+          state.tasks.sort((a, b) => a.start_time.localeCompare(b.start_time));
+          renderSchedule();
+          el.addTaskModal.classList.add("hidden");
+          showToast("Study block added.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      // Alarm Fallback Modal
+      el.closeAlarmModalBtn.addEventListener("click", () => {
+        el.alarmFallbackModal.classList.add("hidden");
+      });
+      el.downloadSingleIcsBtn.addEventListener("click", () => {
+        if (!state.pendingAlarmTask) return;
+        downloadIcsFile(
+          [state.pendingAlarmTask],
+          state.selectedDate,
+          `ayurasync-${state.pendingAlarmTask.start_time.replace(":", "")}.ics`
+        );
+        el.alarmFallbackModal.classList.add("hidden");
+      });
+      el.startFocusTimerBtn.addEventListener("click", () => {
+        if (!state.pendingAlarmTask) return;
+        const task = state.pendingAlarmTask;
+        state.manualFocusTimer = {
+          taskId: task.id,
+          title: task.title,
+          endTimestamp: Date.now() + task.duration_mins * 60 * 1000,
+        };
+        playChime();
+        el.alarmFallbackModal.classList.add("hidden");
+        tickLiveMonitor();
+        showToast(`Focus timer started (${task.duration_mins} min).`, "success");
+      });
+      el.stopFocusTimerBtn.addEventListener("click", () => {
+        state.manualFocusTimer = null;
+        tickLiveMonitor();
+        showToast("Focus timer stopped.", "info");
+      });
+
+      // Timer Banner Actions
+      el.notifToggleBtn.addEventListener("click", requestBrowserNotifications);
+      el.testChimeBtn.addEventListener("click", () => {
+        playChime();
+        showToast("Web Audio study chime active.", "info");
+      });
+
+      // Chat Form & Quick Prompt Chips
+      el.chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendChatMessage(el.chatInput.value);
+      });
+
+      el.chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage(el.chatInput.value);
+        }
+      });
+
+      el.chatInput.addEventListener("input", () => {
+        el.chatInput.style.height = "auto";
+        el.chatInput.style.height = `${Math.min(el.chatInput.scrollHeight, 120)}px`;
+      });
+
+      document.querySelectorAll(".prompt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendChatMessage(chip.dataset.prompt || "");
+        });
+      });
+
+      // Task List Delegation
+      el.taskList.addEventListener("change", (e) => {
+        const target = e.target;
+        if (target.matches('input[data-action="toggle"]')) {
+          toggleTaskCompleted(target.dataset.id, target.checked);
+        }
+      });
+
+      el.taskList.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+
+        if (btn.classList.contains("cancel-edit-btn")) {
+          state.editingTaskId = null;
+          renderSchedule();
+          return;
+        }
+
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (!action || !id) return;
+
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+
+        if (action === "alarm") {
+          triggerTaskAlarm(task);
+        } else if (action === "edit") {
+          state.editingTaskId = id;
+          renderSchedule();
+        } else if (action === "delete") {
+          deleteTask(id);
+        }
+      });
+
+      el.taskList.addEventListener("submit", (e) => {
+        const form = e.target.closest(".inline-edit-form");
+        if (!form) return;
+        e.preventDefault();
+        saveInlineEdit(form.dataset.id, new FormData(form));
+      });
+
+      setInterval(tickLiveMonitor, 1000);
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

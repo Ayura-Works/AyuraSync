@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ayurasync",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-05-03",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ayurasync-db",
+			"database_id": "be00e73d-e308-4118-80b0-102f88548811"
+		}
+	]
+}
