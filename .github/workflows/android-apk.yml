@@ -62,6 +62,33 @@ jobs:
           npx capacitor-assets generate --android --iconBackgroundColor "#0b1120" --splashBackgroundColor "#0b1120"
           npx cap sync android
 
+      - name: Fix adaptive icon background reference
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const resDir = "android/app/src/main/res";
+            const valuesDir = path.join(resDir, "values");
+            fs.mkdirSync(valuesDir, { recursive: true });
+            const hasColor = fs.readdirSync(valuesDir).some((file) =>
+              file.endsWith(".xml") &&
+              fs.readFileSync(path.join(valuesDir, file), "utf8").includes("name=\"ic_launcher_background\"")
+            );
+            if (!hasColor) {
+              fs.writeFileSync(
+                path.join(valuesDir, "ic_launcher_background.xml"),
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <color name=\"ic_launcher_background\">#0b1120</color>\n</resources>\n"
+              );
+            }
+            for (const name of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
+              const filePath = path.join(resDir, "mipmap-anydpi-v26", name);
+              if (fs.existsSync(filePath)) {
+                const xml = fs.readFileSync(filePath, "utf8").replace(/@mipmap\/ic_launcher_background/g, "@color/ic_launcher_background");
+                fs.writeFileSync(filePath, xml);
+              }
+            }
+          '
+
       - name: Enable notification & exact alarm permissions
         run: |
           node -e '
