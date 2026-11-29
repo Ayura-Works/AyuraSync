@@ -123,21 +123,25 @@ jobs:
           import sys
 
           raw = os.environ.get("KEYSTORE_BASE64", "")
-          cleaned = re.sub(r"\s+", "", raw)
+          cleaned = re.sub(r"\s+", "", raw).replace("-", "+").replace("_", "/")
 
           if not cleaned:
-              print("ERROR: ANDROID_KEYSTORE_BASE64 secret is empty.", file=sys.stderr)
+              print("ERROR: ANDROID_KEYSTORE_BASE64 is empty.", file=sys.stderr)
               sys.exit(1)
+
+          bad_chars = sorted(set(re.findall(r"[^A-Za-z0-9+/=]", cleaned)))
+          if bad_chars:
+              print(f"WARNING: Found non-base64 chars {bad_chars}; stripping them to test decode.", file=sys.stderr)
+              cleaned = re.sub(r"[^A-Za-z0-9+/=]", "", cleaned)
 
           rem = len(cleaned) % 4
           if rem:
               cleaned += "=" * (4 - rem)
 
           try:
-              data = base64.b64decode(cleaned, validate=True)
+              data = base64.b64decode(cleaned)
           except Exception as exc:
-              print(f"ERROR: Invalid base64 (length={len(cleaned)}): {exc}", file=sys.stderr)
-              print(f"First 20 chars: {cleaned[:20]!r} | Last 20 chars: {cleaned[-20:]!r}", file=sys.stderr)
+              print(f"ERROR: Base64 decode failed (length={len(cleaned)}): {exc}", file=sys.stderr)
               sys.exit(1)
 
           out_path = os.path.join(os.environ["RUNNER_TEMP"], "ayurasync-release.jks")
