@@ -156,8 +156,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          keytool -list -keystore "$RUNNER_TEMP/ayurasync-release.jks" -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" > /dev/null
-          echo "Verified keystore and alias '$KEY_ALIAS' successfully."
+          keytool -list -keystore "$RUNNER_TEMP/ayurasync-release.jks" -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD"
           
       - name: Build Signed Release APK
         working-directory: android
