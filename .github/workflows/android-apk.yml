@@ -25,6 +25,37 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Redirect Maven Central to Google Mirror (fixes HTTP 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def useGoogleMirror = { RepositoryHandler repos ->
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.startsWith("https://repo.maven.apache.org/maven2") || url.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.setUrl(mirrorUrl)
+                      }
+                  }
+              }
+          }
+
+          gradle.beforeSettings { settings ->
+              useGoogleMirror(settings.pluginManagement.repositories)
+              useGoogleMirror(settings.dependencyResolutionManagement.repositories)
+          }
+
+          gradle.allprojects { project ->
+              useGoogleMirror(project.buildscript.repositories)
+              useGoogleMirror(project.repositories)
+          }
+          EOF
+
       - name: Install dependencies
         run: npm ci
 
@@ -56,7 +87,6 @@ jobs:
       - name: Build Debug APK
         working-directory: android
         run: |
-          java -version
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
